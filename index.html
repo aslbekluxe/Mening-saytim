@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ASLBEK LUXE - Ultimate Edition</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-app: #060912;
+            --bg-card: #0e1424;
+            --accent-gold: #c9a054;
+            --accent-green: #2ecc71;
+            --accent-red: #ff4d4d;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --nav-height: 65px;
+            --input-bg: #070a14;
+            --transition-app: all 0.3s cubic-bezier(0.1, 0.76, 0.55, 0.94);
+        }
+
+        body.light-theme {
+            --bg-app: #f4f6f9;
+            --bg-card: #ffffff;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --input-bg: #e5e7eb;
+            border-color: #e5e7eb;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh; width: 100vw;
+            position: relative;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .app-screen {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: var(--transition-app);
+            z-index: 1;
+        }
+
+        .app-screen.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        #intro-screen {
+            background: linear-gradient(180deg, rgba(6, 9, 18, 0.3) 0%, #060912 90%), 
+                        url('https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80') center/cover no-repeat;
+            justify-content: center; align-items: center; text-align: center; padding: 30px;
+        }
+        .intro-brand { font-size: 38px; font-weight: 900; letter-spacing: 3px; margin-bottom: 10px; color: #fff; }
+        .intro-brand span { color: var(--accent-gold); }
+        
+        .app-start-btn {
+            background: linear-gradient(135deg, var(--accent-gold) 0%, #a67c32 100%);
+            color: #000; border: none; padding: 16px 50px; border-radius: 30px; font-weight: 700; font-size: 15px; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(201, 160, 84, 0.3);
+        }
+
+        .app-header { padding: 20px 20px 10px 20px; display: flex; justify-content: space-between; align-items: center; }
+        .app-header h2 { font-size: 22px; font-weight: 900; }
+        .app-header h2 span { color: var(--accent-gold); }
+
+        .header-actions { display: flex; gap: 15px; font-size: 20px; cursor: pointer; }
+        .header-actions i:active { transform: scale(0.8); }
+
+        .search-container { padding: 0 20px 10px 20px; }
+        .search-box {
+            width: 100%; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.05);
+            padding: 12px 15px; border-radius: 12px; display: flex; align-items: center; gap: 10px;
+        }
+        body.light-theme .search-box { border-color: rgba(0,0,0,0.1); }
+        .search-box input { background: transparent; border: none; color: var(--text-main); width: 100%; outline: none; font-size: 14px; }
+
+        .category-scroller { display: flex; gap: 10px; padding: 5px 20px 12px 20px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+        .category-scroller::-webkit-scrollbar { display: none; }
+        
+        .chip {
+            background: var(--bg-card); color: var(--text-main); border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 0 20px; height: 40px; border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+        }
+        body.light-theme .chip { border-color: rgba(0,0,0,0.1); }
+        .chip.active { background: var(--accent-gold); color: #000; border-color: var(--accent-gold); font-weight: 700; }
+
+        .scrollable-content { flex-grow: 1; overflow-y: auto; padding: 10px 20px calc(var(--nav-height) + 20px) 20px; }
+
+        .app-card { background: var(--bg-card); border-radius: 14px; overflow: hidden; margin-bottom: 20px; border: 1px solid rgba(255, 255, 255, 0.02); position: relative; }
+        body.light-theme .app-card { border-color: rgba(0,0,0,0.05); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .card-preview { height: 180px; position: relative; }
+        .card-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .badge-premium { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.7); color: var(--accent-gold); padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+        
+        .fav-btn {
+            position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.6); color: #fff;
+            width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; font-size: 14px; border: none; z-index: 5;
+        }
+        .fav-btn.active { color: var(--accent-red); background: rgba(255,255,255,0.9); }
+
+        .card-details { padding: 16px; }
+        .card-details h3 { font-size: 18px; margin-bottom: 6px; }
+        .card-details p { font-size: 12.5px; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px; }
+        .card-action-bar { display: flex; justify-content: space-between; align-items: center; }
+        .price-text { font-size: 20px; font-weight: 700; color: var(--accent-gold); }
+        
+        .add-btn-wrapper { position: relative; width: 110px; height: 40px; display: flex; justify-content: flex-end; align-items: center; }
+        
+        .add-btn {
+            background: #1e2942; color: #fff; border: none; width: 40px; height: 40px; border-radius: 12px;
+            font-size: 18px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 2;
+        }
+        body.light-theme .add-btn { background: #e5e7eb; color: #111827; }
+
+        .quantity-controller {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--accent-gold); color: #000; border-radius: 12px;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0 5px; opacity: 0; pointer-events: none; transform: scale(0.8);
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.1); z-index: 3;
+        }
+        .quantity-controller.active { opacity: 1; pointer-events: auto; transform: scale(1); }
+        
+        .qty-ctrl-btn { background: transparent; border: none; color: #000; width: 30px; height: 30px; font-size: 16px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .qty-number { font-weight: 700; font-size: 15px; }
+
+        .particle {
+            position: absolute; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%;
+            pointer-events: none; opacity: 1; z-index: 10; transform: translate(-50%, -50%);
+            animation: explode 0.45s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+        @keyframes explode {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(var(--x), var(--y)) scale(0); opacity: 0; }
+        }
+
+        .cart-item { display: flex; background: var(--bg-card); border-radius: 12px; padding: 12px; margin-bottom: 15px; align-items: center; }
+        .cart-item img { width: 65px; height: 65px; border-radius: 8px; object-fit: cover; margin-right: 15px; }
+        .cart-item-details { flex-grow: 1; }
+        .cart-item-details h4 { font-size: 15px; margin-bottom: 4px; }
+        .cart-item-details p { color: var(--accent-gold); font-weight: 700; font-size: 13px; }
+        .remove-item-btn { background: transparent; border: none; color: var(--accent-red); font-size: 18px; cursor: pointer; padding: 10px; }
+        
+        .cart-total-bar { background: var(--bg-card); padding: 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+        .checkout-action-btn {
+            background: var(--accent-gold); color: #000; border: none; width: 100%; padding: 15px; border-radius: 12px; font-weight: 700; font-size: 15px; margin-top: 15px; cursor: pointer; text-transform: uppercase;
+        }
+
+        /* 🛠️ INTEGRATSIYALAR: BUYURTMA TURI VA INPUT SOZLAMALARI */
+        .type-selector { display: flex; gap: 8px; margin: 15px 0; }
+        .type-card {
+            flex: 1; background: var(--bg-card); border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 10px; padding: 10px 5px; text-align: center; cursor: pointer; font-size: 12px; transition: 0.2s;
+        }
+        body.light-theme .type-card { border-color: rgba(0,0,0,0.1); }
+        .type-card i { display: block; font-size: 16px; margin-bottom: 4px; color: var(--text-muted); }
+        .type-card.active { border-color: var(--accent-gold); background: rgba(201,160,84,0.1); }
+        .type-card.active i { color: var(--accent-gold); }
+
+        .conditional-input { display: none; margin-top: 5px; }
+        .conditional-input.visible { display: block; }
+
+        /* 🛠️ INTEGRATSIYA: CARD DETECTION DESIGN */
+        .card-input-box { background: var(--bg-card); border-radius: 12px; padding: 20px; margin-top: 15px; border: 1px solid rgba(255,255,255,0.05); position: relative; }
+        .card-num-wrapper { position: relative; }
+        .card-brand-badge {
+            position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+            font-size: 12px; font-weight: 900; padding: 4px 8px; border-radius: 6px;
+            display: none; text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        .brand-uzcard { display: block; background: #007bff; color: white; }
+        .brand-humo { display: block; background: #ffc107; color: black; }
+
+        .input-field { width: 100%; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.1); padding: 12px; border-radius: 8px; color: var(--text-main); font-size: 14px; margin-top: 8px; margin-bottom: 12px; outline: none; }
+        body.light-theme .input-field { border-color: rgba(0,0,0,0.1); }
+        .input-row { display: flex; gap: 12px; }
+
+        /* 🛠️ INTEGRATSIYA: LIVE TIMER DIZAYNI */
+        .timer-container { text-align: center; background: var(--bg-card); padding: 40px 20px; border-radius: 16px; margin: auto; max-width: 90%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .timer-circle { width: 120px; height: 120px; border-radius: 50%; border: 4px dashed var(--accent-gold); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px auto; animation: rotateClock 20s linear infinite; }
+        @keyframes rotateClock { 100% { transform: rotate(360deg); } }
+        .timer-display { font-size: 32px; font-weight: 900; color: #fff; animation: none; }
+        body.light-theme .timer-display { color: #111827; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; height: var(--nav-height);
+            background: var(--bg-card); border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex; justify-content: space-around; align-items: center; z-index: 500;
+        }
+        body.light-theme .bottom-nav { border-top-color: rgba(0,0,0,0.1); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); background: none; border: none; font-size: 11px; font-weight: 600; cursor: pointer; }
+        .nav-item i { font-size: 20px; margin-bottom: 4px; }
+        .nav-item.active { color: var(--accent-gold); }
+        .cart-icon-wrapper { position: relative; }
+        .nav-badge { position: absolute; top: -5px; right: -10px; background: var(--accent-red); color: white; border-radius: 50%; padding: 2px 6px; font-size: 10px; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+    <div class="app-screen active" id="intro-screen">
+        <div>
+            <div class="intro-brand">ASLBEK<span>.</span></div>
+            <p style="color: #9ca3af; margin-bottom: 30px;">Premium interaktiv menyu va onlayn to'lov tizimi.</p>
+            <button class="app-start-btn" onclick="switchScreen('main-menu-screen')">Kafega Kirish</button>
+        </div>
+    </div>
+
+    <div class="app-screen" id="main-menu-screen">
+        <div class="app-header">
+            <h2>Aslbek<span>.Luxe</span></h2>
+            <div class="header-actions">
+                <i class="fa-solid fa-moon" id="theme-toggle-icon" onclick="toggleTheme()"></i>
+                <i class="fa-solid fa-bell"></i>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted);"></i>
+                <input type="text" id="menu-search-input" placeholder="Taom yoki desert qidirish..." oninput="handleLiveSearch()">
+            </div>
+        </div>
+
+        <div class="category-scroller">
+            <button class="chip active" onclick="filterCategory('all', this)">Barchasi</button>
+            <button class="chip" onclick="filterCategory('fav', this)">❤️ Sevimlilar</button>
+            <button class="chip" onclick="filterCategory('maxsus', this)">Maxsus</button>
+            <button class="chip" onclick="filterCategory('kabob', this)">Kaboblar</button>
+            <button class="chip" onclick="filterCategory('desert', this)">Desertlar</button>
+        </div>
+
+        <div class="scrollable-content" id="menu-cards-container">
+            <div class="app-card" data-cat="maxsus" id="card-d-1">
+                <button class="fav-btn" onclick="toggleFavorite('d-1')"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-preview">
+                    <span class="badge-premium">Eng ko'p sotilgan</span>
+                    <img src="https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80" alt="Palov">
+                </div>
+                <div class="card-details">
+                    <h3>Imperial Crown Palov</h3>
+                    <p>Wagyu go'shti, sara guruch va maxsus bedana tuxumlari bilan boyitilgan shohona lazzat.</p>
+                    <div class="card-action-bar">
+                        <div class="price-text">75 000 UZS</div>
+                        <div class="add-btn-wrapper">
+                            <button class="add-btn" id="btn-add-d-1" onclick="handleAddToCart(event, 'd-1', 'Imperial Crown Palov', 75000, 'https://images.unsplash.com/photo-1626777552726-4a6b54c97e46?w=600&auto=format&fit=crop&q=80')">+</button>
+                            <div class="quantity-controller" id="ctrl-d-1">
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-1', -1)">-</button>
+                                <span class="qty-number" id="qty-text-d-1">1</span>
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-1', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card" data-cat="kabob" id="card-d-2">
+                <button class="fav-btn" onclick="toggleFavorite('d-2')"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-preview">
+                    <span class="badge-premium">Grill</span>
+                    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&auto=format&fit=crop&q=80" alt="Kabob">
+                </div>
+                <div class="card-details">
+                    <h3>Black Angus Shashlik</h3>
+                    <p>Maxsus ko'mirlarda mayin qizartirib pishirilgan premium darajadagi yumshoq kabob.</p>
+                    <div class="card-action-bar">
+                        <div class="price-text">45 000 UZS</div>
+                        <div class="add-btn-wrapper">
+                            <button class="add-btn" id="btn-add-d-2" onclick="handleAddToCart(event, 'd-2', 'Black Angus Shashlik', 45000, 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=600&auto=format&fit=crop&q=80')">+</button>
+                            <div class="quantity-controller" id="ctrl-d-2">
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-2', -1)">-</button>
+                                <span class="qty-number" id="qty-text-d-2">1</span>
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-2', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card" data-cat="maxsus" id="card-d-3">
+                <button class="fav-btn" onclick="toggleFavorite('d-3')"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-preview">
+                    <span class="badge-premium">Milliy</span>
+                    <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80" alt="Kebab">
+                </div>
+                <div class="card-details">
+                    <h3>Xon Saroy Qozon Kabob</h3>
+                    <p>Yumshoq qo'zi go'shti sirlangan oltin kartoshkalar va ziravorlar bilan qozonda pishirilgan.</p>
+                    <div class="card-action-bar">
+                        <div class="price-text">68 000 UZS</div>
+                        <div class="add-btn-wrapper">
+                            <button class="add-btn" id="btn-add-d-3" onclick="handleAddToCart(event, 'd-3', 'Xon Saroy Qozon Kabob', 68000, 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=600&auto=format&fit=crop&q=80')">+</button>
+                            <div class="quantity-controller" id="ctrl-d-3">
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-3', -1)">-</button>
+                                <span class="qty-number" id="qty-text-d-3">1</span>
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-3', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card" data-cat="desert" id="card-d-4">
+                <button class="fav-btn" onclick="toggleFavorite('d-4')"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-preview">
+                    <span class="badge-premium">Shirinlik</span>
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80" alt="Tort">
+                </div>
+                <div class="card-details">
+                    <h3>Choco-Luxe Fondan</h3>
+                    <p>Ichidan issiq shokolad oquvchi, yoniga vanilli muzqaymoq qo'shib beriladigan nozik desert.</p>
+                    <div class="card-action-bar">
+                        <div class="price-text">35 000 UZS</div>
+                        <div class="add-btn-wrapper">
+                            <button class="add-btn" id="btn-add-d-4" onclick="handleAddToCart(event, 'd-4', 'Choco-Luxe Fondan', 35000, 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600&auto=format&fit=crop&q=80')">+</button>
+                            <div class="quantity-controller" id="ctrl-d-4">
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-4', -1)">-</button>
+                                <span class="qty-number" id="qty-text-d-4">1</span>
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-4', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="app-card" data-cat="desert" id="card-d-5">
+                <button class="fav-btn" onclick="toggleFavorite('d-5')"><i class="fa-solid fa-heart"></i></button>
+                <div class="card-preview">
+                    <span class="badge-premium">Muzdek</span>
+                    <img src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&auto=format&fit=crop&q=80" alt="Cheesecake">
+                </div>
+                <div class="card-details">
+                    <h3>Qulupnayli Chizkeyk</h3>
+                    <p>Yumshoq pishloqli kremli asos va ustidan quyilgan yangi shirin qulupnayli konfityur.</p>
+                    <div class="card-action-bar">
+                        <div class="price-text">38 000 UZS</div>
+                        <div class="add-btn-wrapper">
+                            <button class="add-btn" id="btn-add-d-5" onclick="handleAddToCart(event, 'd-5', 'Qulupnayli Chizkeyk', 38000, 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&auto=format&fit=crop&q=80')">+</button>
+                            <div class="quantity-controller" id="ctrl-d-5">
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-5', -1)">-</button>
+                                <span class="qty-number" id="qty-text-d-5">1</span>
+                                <button class="qty-ctrl-btn" onclick="changeQuantityFromMenu('d-5', 1)">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <button class="nav-item active" id="nav-menyu" onclick="switchScreen('main-menu-screen')"><i class="fa-solid fa-utensils"></i><span>Menyu</span></button>
+            <button class="nav-item" id="nav-cart" onclick="switchScreen('cart-screen')">
+                <div class="cart-icon-wrapper"><i class="fa-solid fa-bag-shopping"></i><span class="nav-badge" id="cart-badge-count">0</span></div>
+                <span>Savatcha</span>
+            </button>
+            <button class="nav-item" id="nav-contact" onclick="switchScreen('contact-screen')"><i class="fa-solid fa-address-book"></i><span>Aloqa</span></button>
+        </div>
+    </div>
+
+    <div class="app-screen" id="cart-screen">
+        <div class="app-header"><h2>Sizning <span>Savatchangiz</span></h2></div>
+        <div class="scrollable-content">
+            <div id="cart-items-wrapper"><p class="empty-cart-message">Savatchangiz hozircha bo'sh</p></div>
+            
+            <div id="comment-section-wrapper" style="display:none; margin-top: 15px;">
+                <label style="font-size: 13px; font-weight: 600; color: var(--text-muted);"><i class="fa-regular fa-comment-dots"></i> Taomga maxsus izoh (Piyozsiz, achchiq va h.k.):</label>
+                <textarea id="order-comment" class="input-field" placeholder="Oshpazga yetkaziladigan eslatmani yozing..." style="height: 60px; resize: none; font-family: inherit;"></textarea>
+            </div>
+
+            <div class="cart-total-bar"><h3>Umumiy:</h3><h2 id="cart-total-price" style="color: var(--accent-gold);">0 UZS</h2></div>
+            <button class="checkout-action-btn" id="pay-btn-trigger" onclick="switchScreen('checkout-screen')" style="display:none;">To'lov sahifasiga o'tish →</button>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-item" onclick="switchScreen('main-menu-screen')"><i class="fa-solid fa-utensils"></i><span>Menyu</span></button>
+            <button class="nav-item active" onclick="switchScreen('cart-screen')"><div class="cart-icon-wrapper"><i class="fa-solid fa-bag-shopping"></i><span class="nav-badge" id="cart-badge-count-2">0</span></div><span>Savatcha</span></button>
+            <button class="nav-item" onclick="switchScreen('contact-screen')"><i class="fa-solid fa-address-book"></i><span>Aloqa</span></button>
+        </div>
+    </div>
+
+    <div class="app-screen" id="checkout-screen">
+        <div class="app-header"><h2>Onlayn <span>To'lov</span></h2></div>
+        <div class="scrollable-content">
+            
+            <h3 style="font-size: 15px;"><i class="fa-solid fa-truck-ramp-box" style="color: var(--accent-gold);"></i> Xizmat turi:</h3>
+            <div class="type-selector">
+                <div class="type-card active" id="type-delivery" onclick="changeOrderType('delivery')">
+                    <i class="fa-solid fa-truck"></i>Dostavka
+                </div>
+                <div class="type-card" id="type-pickup" onclick="changeOrderType('pickup')">
+                    <i class="fa-solid fa-basket-shopping"></i>Olib ketish
+                </div>
+                <div class="type-card" id="type-table" onclick="changeOrderType('table')">
+                    <i class="fa-solid fa-chair"></i>Stolda
+                </div>
+            </div>
+
+            <div class="conditional-input visible" id="input-delivery-box">
+                <label style="font-size: 13px;">Yetkazib berish manzili:</label>
+                <input type="text" id="address-input" class="input-field" placeholder="Shahar, ko'cha, uy / kvartira raqami">
+            </div>
+            <div class="conditional-input" id="input-table-box">
+                <label style="font-size: 13px;">Stol raqamini kiriting:</label>
+                <input type="number" id="table-number-input" class="input-field" placeholder="Masalan: 5">
+            </div>
+
+            <h3 style="margin-top: 15px; font-size: 15px;"><i class="fa-solid fa-credit-card" style="color: var(--accent-gold);"></i> Karta ma'lumotlari:</h3>
+            
+            <div class="card-input-box">
+                <div class="card-num-wrapper">
+                    <label>Karta Raqami</label>
+                    <input type="text" class="input-field" placeholder="8600 **** **** ****" maxlength="19" id="card-num" oninput="formatCardNumber(this)">
+                    <div id="card-brand-label" class="card-brand-badge">UZCARD</div>
+                </div>
+                <div class="input-row">
+                    <div style="flex: 1;">
+                        <label>Muddati</label>
+                        <input type="text" class="input-field" placeholder="MM/YY" maxlength="5" id="card-date" oninput="formatCardDate(this)">
+                    </div>
+                    <div style="flex: 1;">
+                        <label>CVC kodi</label>
+                        <input type="password" class="input-field" placeholder="***" maxlength="3" class="input-field">
+                    </div>
+                </div>
+            </div>
+
+            <div class="cart-total-bar" style="margin-top: 15px;">
+                <h3>To'lov summasi:</h3>
+                <h2 id="checkout-final-price" style="color: var(--accent-gold);">0 UZS</h2>
+            </div>
+
+            <button class="checkout-action-btn" onclick="executePayment()" style="background: #2ecc71; color: #fff; margin-top: 20px;">Xavfsiz To'lovni amalga oshirish</button>
+            <button class="checkout-action-btn" onclick="switchScreen('cart-screen')" style="background: rgba(255,255,255,0.05); color: #fff; margin-top: 10px;">Orqaga Qaytish</button>
+        </div>
+    </div>
+
+    <div class="app-screen" id="timer-screen" style="justify-content: center; align-items: center;">
+        <div class="timer-container">
+            <div class="timer-circle">
+                <div class="timer-display" id="live-countdown">25:00</div>
+            </div>
+            <h2 style="color: var(--accent-gold); margin-bottom: 8px;">Buyurtma Tayyorlanmoqda!</h2>
+            <p style="color: var(--text-muted); font-size: 13px; line-height: 1.5; margin-bottom: 25px;" id="timer-status-text">Oshpazlarimiz sizning mazali taomingizni tayyorlashga kirishishdi.</p>
+            <button class="app-start-btn" onclick="stopTimerAndGoHome()" style="padding: 12px 30px; font-size: 13px;">Bosh sahifaga qaytish</button>
+        </div>
+    </div>
+
+    <div class="app-screen" id="contact-screen">
+        <div class="app-header"><h2>Biz bilan <span>Aloqa</span></h2></div>
+        <div class="scrollable-content">
+            <div class="contact-card-info">
+                <div class="contact-brand-title">Aslbek<span>.Luxe</span> Support</div>
+                <p>Savollar, takliflar yoki buyurtmalar bo'yicha muammolar yuzaga kelsa, istalgan vaqtda murojaat qilishingiz mumkin.</p>
+            </div>
+
+            <div class="contact-links-list">
+                <div class="contact-row-item" onclick="openContact('phone')">
+                    <div class="contact-icon phone-icon"><i class="fa-solid fa-phone"></i></div>
+                    <div class="contact-meta"><span>Telefon Raqam</span><p>+998 95 043 77 71</p></div>
+                    <i class="fa-solid fa-chevron-right arrow-link"></i>
+                </div>
+                <div class="contact-row-item" onclick="openContact('telegram')">
+                    <div class="contact-icon telegram-icon"><i class="fa-brands fa-telegram"></i></div>
+                    <div class="contact-meta"><span>Telegram Profil</span><p>@aslbek2oo</p></div>
+                    <i class="fa-solid fa-chevron-right arrow-link"></i>
+                </div>
+                <div class="contact-row-item" onclick="openContact('instagram')">
+                    <div class="contact-icon instagram-icon"><i class="fa-brands fa-instagram"></i></div>
+                    <div class="contact-meta"><span>Instagram</span><p>@aslbek.2oo</p></div>
+                    <i class="fa-solid fa-chevron-right arrow-link"></i>
+                </div>
+                <div class="contact-row-item" onclick="openContact('gmail')">
+                    <div class="contact-icon email-icon"><i class="fa-solid fa-envelope"></i></div>
+                    <div class="contact-meta"><span>E-pochta (Gmail)</span><p>aslbek.luxe@gmail.com</p></div>
+                    <i class="fa-solid fa-chevron-right arrow-link"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bottom-nav">
+            <button class="nav-item" onclick="switchScreen('main-menu-screen')"><i class="fa-solid fa-utensils"></i><span>Menyu</span></button>
+            <button class="nav-item" onclick="switchScreen('cart-screen')">
+                <div class="cart-icon-wrapper"><i class="fa-solid fa-bag-shopping"></i><span class="nav-badge" id="cart-badge-count-3">0</span></div>
+                <span>Savatcha</span>
+            </button>
+            <button class="nav-item active" onclick="switchScreen('contact-screen')"><i class="fa-solid fa-address-book"></i><span>Aloqa</span></button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
